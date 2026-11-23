@@ -1,6 +1,6 @@
-import { auth } from '@clerk/nextjs/server';
-import { createUploadthing, type FileRouter } from 'uploadthing/next';
-import { UploadThingError } from 'uploadthing/server';
+import { auth } from "@clerk/nextjs/server";
+import { createUploadthing, type FileRouter } from "uploadthing/next";
+import { UploadThingError } from "uploadthing/server";
 
 const f = createUploadthing();
 
@@ -10,7 +10,7 @@ export const ourFileRouter = {
     imageUploader: f({
         image: {
             // https://docs.uploadthing.com/file-routes#route-config
-            maxFileSize: '4MB',
+            maxFileSize: "4MB",
             maxFileCount: 1,
         },
     })
@@ -19,17 +19,15 @@ export const ourFileRouter = {
             // This code runs on your server before upload
             const user = auth();
 
-            // If you throw, the user will not be able to upload
-            if (!user.userId) throw new UploadThingError('Unauthorized');
-
+            if (!user) throw new UploadThingError("user not");
             // Whatever is returned here is accessible in onUploadComplete as `metadata`
             return { userId: (await user).userId };
         })
         .onUploadComplete(async ({ metadata, file }) => {
             // This code RUNS ON YOUR SERVER after upload
-            console.log('Upload complete for userId:', metadata.userId);
+            console.log("Upload complete for userId:", metadata.userId);
 
-            console.log('file url', file.ufsUrl);
+            console.log("file url", file.ufsUrl);
 
             // !!! Whatever is returned here is sent to the clientside `onClientUploadComplete` callback
             return { uploadedBy: metadata.userId };
