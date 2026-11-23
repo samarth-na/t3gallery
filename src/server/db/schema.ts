@@ -1,6 +1,7 @@
 // Example model schema from the Drizzle docs
 // https://orm.drizzle.team/docs/sql-schema-declaration
 
+import { serial } from "drizzle-orm/mysql-core";
 import { index, pgTableCreator } from "drizzle-orm/pg-core";
 
 /**
@@ -17,6 +18,7 @@ export const images = createTable(
         id: d.integer().primaryKey().generatedByDefaultAsIdentity(),
         name: d.varchar({ length: 256 }).notNull(),
         url: d.varchar({ length: 1024 }).notNull(),
+        userId: d.varchar({ length: 256 }).notNull(),
         createdAt: d
             .timestamp({ withTimezone: true })
             .$defaultFn(() => /* @__PURE__ */ new Date())

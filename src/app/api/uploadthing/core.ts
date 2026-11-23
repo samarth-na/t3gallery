@@ -1,6 +1,9 @@
 import { auth } from "@clerk/nextjs/server";
 import { createUploadthing, type FileRouter } from "uploadthing/next";
 import { UploadThingError } from "uploadthing/server";
+import { url } from "zod/v4";
+import { db } from "~/server/db";
+import { images } from "~/server/db/schema";
 
 const f = createUploadthing();
 
@@ -16,14 +19,18 @@ export const ourFileRouter = {
     })
         // Set permissions and file types for this FileRoute
         .middleware(async ({ req }) => {
-            // This code runs on your server before upload
-            const user = auth();
+            const { userId } = await auth();
 
-            if (!user) throw new UploadThingError("user not");
-            // Whatever is returned here is accessible in onUploadComplete as `metadata`
-            return { userId: (await user).userId };
+            if (!userId) throw new UploadThingError("Not authenticated");
+
+            return { userId };
         })
         .onUploadComplete(async ({ metadata, file }) => {
+            await db.insert(images).values({
+                name: file.name,
+                url: file.ufsUrl,
+                userId: metadata.userId,
+            });
             // This code RUNS ON YOUR SERVER after upload
             console.log("Upload complete for userId:", metadata.userId);
 
